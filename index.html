@@ -61,7 +61,7 @@
       margin: 0 auto;
       background-color: var(--bg-canvas);
       position: relative;
-      padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(144px + env(safe-area-inset-bottom, 0px));
       overflow-x: hidden;
     }
 
@@ -574,7 +574,7 @@
     <!-- FLOATING SHORTCUT FAB + UPWARD SPEED-DIAL (PENGELUARAN, PEMASUKAN, TRANSFER) -->
     <div id="fabBackdrop" class="fixed inset-0 z-40 hidden bg-black/25" style="backdrop-filter: blur(2px);"></div>
 
-    <div class="fixed right-4 sm:right-[calc(50%-190px)] z-50 flex flex-col items-end gap-2.5" style="bottom: calc(82px + env(safe-area-inset-bottom, 0px));">
+    <div class="fixed right-4 sm:right-[calc(50%-190px)] z-50 flex flex-col items-end gap-2.5 pointer-events-none" style="bottom: calc(82px + env(safe-area-inset-bottom, 0px));">
       <div id="speedDialMenu" class="speed-dial-menu flex flex-col items-end gap-2.5">
         <!-- Option 1: Transfer Cash <-> Saldo -->
         <button type="button" id="openTransferBtn" class="tap-spring surface-card px-4 py-2.5 flex items-center gap-3">
@@ -602,7 +602,7 @@
       </div>
 
       <!-- Main FAB (Tap = Menu, Long-Press = Transfer) -->
-      <button type="button" id="fabTriggerBtn" aria-label="Tambah Transaksi" title="Tap untuk menu, tahan untuk Transfer cepat" class="fab-btn tap-spring h-14 w-14 rounded-full flex items-center justify-center">
+      <button type="button" id="fabTriggerBtn" aria-label="Tambah Transaksi" title="Tap untuk menu, tahan untuk Transfer cepat" class="fab-btn pointer-events-auto tap-spring h-14 w-14 rounded-full flex items-center justify-center">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
       </button>
     </div>
@@ -1466,11 +1466,17 @@
 
       // Attach Edit, Delete, and Swipe-Left-to-Delete gestures
       list.querySelectorAll('.edit-tx-btn').forEach(btn => {
-        btn.addEventListener('click', () => openEditTxModal(btn.getAttribute('data-edit-id')));
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openEditTxModal(btn.getAttribute('data-edit-id'));
+        });
       });
 
       list.querySelectorAll('.del-tx-btn').forEach(btn => {
-        btn.addEventListener('click', () => deleteTransactionById(btn.getAttribute('data-del-id')));
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteTransactionById(btn.getAttribute('data-del-id'));
+        });
       });
 
       list.querySelectorAll('.tx-row').forEach(row => {
