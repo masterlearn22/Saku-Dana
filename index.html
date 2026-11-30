@@ -212,15 +212,59 @@
         <button type="button" data-filter="income" class="filter-chip tap-spring rounded-full py-2 text-xs font-semibold surface-card" style="color: var(--text-secondary);">Pemasukan</button>
       </section>
 
-      <!-- CLEAN TRANSACTION FEED -->
+      <!-- CLEAN TRANSACTION FEED WITH DATE SEGMENTS & PERIOD FILTER -->
       <section class="surface-card p-4 space-y-3">
         <div class="flex items-center justify-between px-0.5">
           <h2 class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-secondary);">Riwayat Transaksi</h2>
           <span id="txCountLabel" class="text-[11px] font-mono" style="color: var(--text-muted);">6 catatan</span>
         </div>
 
-        <div id="transactionList" class="space-y-2">
-          <!-- Populated by JS -->
+        <!-- Period Mode Segmented Control -->
+        <div class="grid grid-cols-4 gap-1 surface-well p-1" id="periodFilterGroup">
+          <button type="button" data-period="all" class="period-btn tap-spring rounded-xl py-1.5 text-[11px] active-gold">Semua</button>
+          <button type="button" data-period="day" class="period-btn tap-spring rounded-xl py-1.5 text-[11px] font-semibold" style="color: var(--text-secondary);">1 Hari</button>
+          <button type="button" data-period="week" class="period-btn tap-spring rounded-xl py-1.5 text-[11px] font-semibold" style="color: var(--text-secondary);">1 Minggu</button>
+          <button type="button" data-period="range" class="period-btn tap-spring rounded-xl py-1.5 text-[11px] font-semibold" style="color: var(--text-secondary);">Rentang</button>
+        </div>
+
+        <!-- Single Day Picker -->
+        <div id="periodDayControls" class="hidden flex items-center justify-between gap-2 surface-well px-3 py-2">
+          <button type="button" id="prevDayBtn" class="tap-spring h-7 w-7 rounded-lg bg-white flex items-center justify-center text-xs font-bold" style="color: var(--text-secondary);" aria-label="Hari Sebelumnya">‹</button>
+          <input id="singleDateInput" type="date" class="bg-transparent text-xs font-mono font-bold text-center outline-none flex-1" />
+          <button type="button" id="nextDayBtn" class="tap-spring h-7 w-7 rounded-lg bg-white flex items-center justify-center text-xs font-bold" style="color: var(--text-secondary);" aria-label="Hari Berikutnya">›</button>
+        </div>
+
+        <!-- 1 Week Navigation Bar -->
+        <div id="periodWeekControls" class="hidden flex items-center justify-between gap-2 surface-well px-3 py-2">
+          <button type="button" id="prevWeekBtn" class="tap-spring h-7 w-7 rounded-lg bg-white flex items-center justify-center text-xs font-bold" style="color: var(--text-secondary);" aria-label="Minggu Sebelumnya">‹</button>
+          <span id="weekRangeLabel" class="text-[11px] font-mono font-bold text-center flex-1">24 Nov – 30 Nov 2026</span>
+          <button type="button" id="nextWeekBtn" class="tap-spring h-7 w-7 rounded-lg bg-white flex items-center justify-center text-xs font-bold" style="color: var(--text-secondary);" aria-label="Minggu Berikutnya">›</button>
+        </div>
+
+        <!-- Custom Date Range Pickers -->
+        <div id="periodRangeControls" class="hidden grid grid-cols-2 gap-2">
+          <div class="surface-well px-3 py-2">
+            <label for="rangeStartInput" class="text-[10px] font-bold block mb-0.5" style="color: var(--text-secondary);">Dari Tanggal</label>
+            <input id="rangeStartInput" type="date" class="w-full bg-transparent text-[11px] font-mono font-bold outline-none" />
+          </div>
+          <div class="surface-well px-3 py-2">
+            <label for="rangeEndInput" class="text-[10px] font-bold block mb-0.5" style="color: var(--text-secondary);">Sampai Tanggal</label>
+            <input id="rangeEndInput" type="date" class="w-full bg-transparent text-[11px] font-mono font-bold outline-none" />
+          </div>
+        </div>
+
+        <!-- Filtered Period Subtotal Strip -->
+        <div id="periodSummaryStrip" class="hidden surface-well px-3.5 py-2.5 flex items-center justify-between text-[11px]">
+          <span style="color: var(--text-secondary);">Total periode ini</span>
+          <div class="flex items-center gap-2.5 font-mono font-extrabold">
+            <span id="periodInTotal" style="color: var(--gold-solid);">+Rp 0</span>
+            <span style="color: var(--text-muted);">•</span>
+            <span id="periodOutTotal">-Rp 0</span>
+          </div>
+        </div>
+
+        <div id="transactionList" class="space-y-3.5">
+          <!-- Populated by JS grouped by Hari & Tanggal -->
         </div>
       </section>
 
@@ -421,6 +465,15 @@
         <button type="button" id="closeTxModalBtn" class="tap-spring surface-well h-8 w-8 flex items-center justify-center text-xs font-bold" style="color: var(--text-secondary);">✕</button>
       </div>
 
+      <!-- Tipe Transaksi Switcher (aktif saat mode Edit agar bisa koreksi jika salah pilih tipe) -->
+      <div id="editTypeRow" class="hidden">
+        <span class="text-xs font-bold block mb-1.5" style="color: var(--text-secondary);">Tipe Transaksi</span>
+        <div class="grid grid-cols-2 gap-2 surface-well p-1">
+          <button type="button" data-txtype="expense" class="txtype-opt-btn tap-spring rounded-xl py-2 text-xs active-gold">Pengeluaran</button>
+          <button type="button" data-txtype="income" class="txtype-opt-btn tap-spring rounded-xl py-2 text-xs font-bold" style="color: var(--text-secondary);">Pemasukan</button>
+        </div>
+      </div>
+
       <!-- Nominal Input + Dynamic History Shortcut Chips -->
       <div class="space-y-2">
         <label for="txAmountInput" class="text-xs font-bold block" style="color: var(--text-secondary);">Jumlah Nominal (Rp)</label>
@@ -442,10 +495,16 @@
         </div>
       </div>
 
-      <!-- Transaction Name -->
-      <div>
-        <label id="txNameLabel" for="txNameInput" class="text-xs font-bold block mb-1.5" style="color: var(--text-secondary);">Nama Pengeluaran</label>
-        <input id="txNameInput" type="text" placeholder="Contoh: Parkir / Ayam Geprek / Bensin" class="w-full surface-well px-4 py-2.5 text-xs font-semibold outline-none" />
+      <!-- Date & Transaction Name -->
+      <div class="grid grid-cols-1 gap-3">
+        <div>
+          <label for="txDateInput" class="text-xs font-bold block mb-1.5" style="color: var(--text-secondary);">Tanggal Transaksi</label>
+          <input id="txDateInput" type="date" class="w-full surface-well px-4 py-2.5 text-xs font-mono font-bold outline-none" />
+        </div>
+        <div>
+          <label id="txNameLabel" for="txNameInput" class="text-xs font-bold block mb-1.5" style="color: var(--text-secondary);">Nama Pengeluaran</label>
+          <input id="txNameInput" type="text" placeholder="Contoh: Parkir / Ayam Geprek / Bensin" class="w-full surface-well px-4 py-2.5 text-xs font-semibold outline-none" />
+        </div>
       </div>
 
       <!-- Category Selector Pills -->
@@ -502,20 +561,83 @@
       return icons[cat] || '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
     }
 
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getOffsetDateISO(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getMonthStartISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}-01`;
+    }
+
+    function formatDateIndo(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '-';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return `${d} ${months[m - 1]} ${y}`;
+    }
+
+    function formatDayDateIndo(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '-';
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dayName = days[dt.getDay()];
+      const today = getTodayISO();
+      const yesterday = getOffsetDateISO(-1);
+      const tag = isoStr === today ? ' · Hari ini' : (isoStr === yesterday ? ' · Kemarin' : '');
+      return `${dayName}, ${d} ${months[m - 1]} ${y}${tag}`;
+    }
+
+    function shiftISO(isoStr, deltaDays) {
+      const [y, m, d] = (isoStr || getTodayISO()).split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function getWeekBounds(offsetWeeks) {
+      const endISO = getOffsetDateISO(offsetWeeks * 7);
+      const startISO = shiftISO(endISO, -6);
+      return { startISO, endISO };
+    }
+
     const DEFAULT_TRANSACTIONS = [
-      { id: 't1', type: 'income', title: 'Uang Bulanan Ayah', amount: 1500000, category: 'Bulanan Ayah', wallet: 'Saldo', time: 'Awal Bulan' },
-      { id: 't2', type: 'income', title: 'Uang Saku Magang PT Lisa', amount: 380000, category: 'Uang Magang', wallet: 'Saldo', time: 'Awal Bulan' },
-      { id: 't3', type: 'income', title: 'Pemberian Kakek & Nenek', amount: 75000, category: 'Kakek & Nenek', wallet: 'Cash', time: 'Awal Bulan' },
-      { id: 't4', type: 'expense', title: 'Bensin Rute Perjalanan', amount: 60000, category: 'Transportasi', wallet: 'Cash', time: 'Senin 08:15' },
-      { id: 't5', type: 'expense', title: 'Telur Kos 1 Kg (16 Butir)', amount: 25000, category: 'Bahan Makanan', wallet: 'Cash', time: 'Senin 17:40' },
-      { id: 't6', type: 'expense', title: 'Makan Malam Surabaya', amount: 20000, category: 'Makan', wallet: 'Saldo', time: 'Senin 19:20' }
+      { id: 't6', type: 'expense', title: 'Makan Malam Surabaya', amount: 20000, category: 'Makan', wallet: 'Saldo', date: getOffsetDateISO(0), time: '19:20' },
+      { id: 't5', type: 'expense', title: 'Telur Kos 1 Kg (16 Butir)', amount: 25000, category: 'Bahan Makanan', wallet: 'Cash', date: getOffsetDateISO(0), time: '17:40' },
+      { id: 't4', type: 'expense', title: 'Bensin Rute Perjalanan', amount: 60000, category: 'Transportasi', wallet: 'Cash', date: getOffsetDateISO(-1), time: '08:15' },
+      { id: 't3', type: 'income', title: 'Pemberian Kakek & Nenek', amount: 75000, category: 'Kakek & Nenek', wallet: 'Cash', date: getMonthStartISO(), time: '09:00' },
+      { id: 't2', type: 'income', title: 'Uang Saku Magang PT Lisa', amount: 380000, category: 'Uang Magang', wallet: 'Saldo', date: getMonthStartISO(), time: '08:30' },
+      { id: 't1', type: 'income', title: 'Uang Bulanan Ayah', amount: 1500000, category: 'Bulanan Ayah', wallet: 'Saldo', date: getMonthStartISO(), time: '08:00' }
     ];
 
     let state = {
       activeTab: 'home',
       activeScenario: 1,
       activeFilter: 'all',
+      periodMode: 'all', // 'all' | 'day' | 'week' | 'range'
+      singleDate: getTodayISO(),
+      weekOffset: 0,
+      rangeStart: getOffsetDateISO(-6),
+      rangeEnd: getTodayISO(),
       modalType: 'expense',
+      editingTxId: null,
       selectedCategory: 'Makan',
       selectedWallet: 'Saldo',
       simAmount: 35000,
@@ -526,8 +648,24 @@
 
     try {
       const saved = localStorage.getItem('sakudana_free_v6');
-      if (saved) state = Object.assign({}, state, JSON.parse(saved));
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = Object.assign({}, state, parsed);
+        state.editingTxId = null;
+        if (Array.isArray(state.transactions)) {
+          state.transactions = state.transactions.map(t => Object.assign({ date: getTodayISO() }, t));
+        }
+      }
     } catch (e) {}
+
+    function sortTransactionsByDate() {
+      state.transactions.sort((a, b) => {
+        const da = a.date || '0000-00-00';
+        const db = b.date || '0000-00-00';
+        if (db !== da) return db.localeCompare(da);
+        return (b.time || '').localeCompare(a.time || '');
+      });
+    }
 
     function saveState() {
       try {
@@ -686,10 +824,58 @@
       });
     }
 
+    function renderPeriodControls() {
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        const p = btn.getAttribute('data-period');
+        if (p === state.periodMode) {
+          btn.className = 'period-btn tap-spring rounded-xl py-1.5 text-[11px] active-gold';
+          btn.style.color = '#0D0E12';
+        } else {
+          btn.className = 'period-btn tap-spring rounded-xl py-1.5 text-[11px] font-semibold';
+          btn.style.color = 'var(--text-secondary)';
+        }
+      });
+
+      const dayBox = document.getElementById('periodDayControls');
+      const weekBox = document.getElementById('periodWeekControls');
+      const rangeBox = document.getElementById('periodRangeControls');
+
+      dayBox.classList.toggle('hidden', state.periodMode !== 'day');
+      weekBox.classList.toggle('hidden', state.periodMode !== 'week');
+      rangeBox.classList.toggle('hidden', state.periodMode !== 'range');
+
+      document.getElementById('singleDateInput').value = state.singleDate || getTodayISO();
+      document.getElementById('rangeStartInput').value = state.rangeStart || getOffsetDateISO(-6);
+      document.getElementById('rangeEndInput').value = state.rangeEnd || getTodayISO();
+
+      const { startISO, endISO } = getWeekBounds(state.weekOffset || 0);
+      document.getElementById('weekRangeLabel').textContent = `${formatDateIndo(startISO)} – ${formatDateIndo(endISO)}`;
+    }
+
+    function matchesPeriod(txDate) {
+      const d = txDate || getTodayISO();
+      if (state.periodMode === 'all') return true;
+      if (state.periodMode === 'day') {
+        return d === (state.singleDate || getTodayISO());
+      }
+      if (state.periodMode === 'week') {
+        const { startISO, endISO } = getWeekBounds(state.weekOffset || 0);
+        return d >= startISO && d <= endISO;
+      }
+      if (state.periodMode === 'range') {
+        let start = state.rangeStart || getOffsetDateISO(-6);
+        let end = state.rangeEnd || getTodayISO();
+        if (start > end) { const tmp = start; start = end; end = tmp; }
+        return d >= start && d <= end;
+      }
+      return true;
+    }
+
     function renderTransactions() {
+      renderPeriodControls();
       const list = document.getElementById('transactionList');
       const filtered = state.transactions.filter(t => {
-        if (state.activeFilter === 'all') return true;
+        if (!matchesPeriod(t.date)) return false;
         if (state.activeFilter === 'expense') return t.type === 'expense';
         if (state.activeFilter === 'income') return t.type === 'income';
         return true;
@@ -697,46 +883,106 @@
 
       document.getElementById('txCountLabel').textContent = `${filtered.length} catatan`;
 
+      // Update period summary strip when a date/week/range filter is active
+      const strip = document.getElementById('periodSummaryStrip');
+      if (state.periodMode !== 'all') {
+        let pIn = 0;
+        let pOut = 0;
+        filtered.forEach(t => {
+          const amt = Number(t.amount) || 0;
+          if (t.type === 'income') pIn += amt;
+          else pOut += amt;
+        });
+        document.getElementById('periodInTotal').textContent = `+${formatRp(pIn)}`;
+        document.getElementById('periodOutTotal').textContent = `-${formatRp(pOut)}`;
+        strip.classList.remove('hidden');
+      } else {
+        strip.classList.add('hidden');
+      }
+
       if (filtered.length === 0) {
         list.innerHTML = `
           <div class="surface-well p-5 text-center text-xs" style="color: var(--text-secondary);">
-            Belum ada transaksi untuk filter ini. Tekan tombol <strong>+</strong> di kanan bawah untuk mencatat.
+            Belum ada transaksi pada periode & filter ini. Tekan tombol <strong>+</strong> untuk mencatat.
           </div>
         `;
         return;
       }
 
-      list.innerHTML = filtered.map(t => {
-        const isIncome = t.type === 'income';
-        const isSaving = t.category === 'Tabungan';
-        const sign = isIncome ? '+' : '-';
-        const walletLabel = t.wallet || 'Saldo';
-        return `
-          <div class="surface-well px-3.5 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
-                isIncome || isSaving ? 'active-gold' : 'bg-white text-[#0D0E12]'
-              }">
-                ${getCategorySvg(t.category)}
-              </div>
-              <div class="min-w-0">
-                <div class="text-xs font-bold truncate">${t.title}</div>
-                <div class="text-[10px] mt-0.5 truncate" style="color: var(--text-secondary);">
-                  ${t.category} • <span class="font-bold">${walletLabel}</span> • ${t.time}
+      // Group filtered transactions by date (preserving newest-first order)
+      const groups = [];
+      const groupMap = {};
+      filtered.forEach(t => {
+        const dKey = t.date || getTodayISO();
+        if (!groupMap[dKey]) {
+          groupMap[dKey] = { date: dKey, items: [], inSum: 0, outSum: 0 };
+          groups.push(groupMap[dKey]);
+        }
+        groupMap[dKey].items.push(t);
+        const amt = Number(t.amount) || 0;
+        if (t.type === 'income') groupMap[dKey].inSum += amt;
+        else groupMap[dKey].outSum += amt;
+      });
+
+      list.innerHTML = groups.map(g => {
+        const dailySummaryParts = [];
+        if (g.inSum > 0) dailySummaryParts.push(`<span style="color: var(--gold-solid);">+${formatShortK(g.inSum)}</span>`);
+        if (g.outSum > 0) dailySummaryParts.push(`<span>-${formatShortK(g.outSum)}</span>`);
+        const dailySummaryHtml = dailySummaryParts.join(' <span style="color: var(--text-muted);">/</span> ');
+
+        const rowsHtml = g.items.map(t => {
+          const isIncome = t.type === 'income';
+          const isSaving = t.category === 'Tabungan';
+          const sign = isIncome ? '+' : '-';
+          const walletLabel = t.wallet || 'Saldo';
+          return `
+            <div class="surface-well px-3.5 py-3 flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
+                  isIncome || isSaving ? 'active-gold' : 'bg-white text-[#0D0E12]'
+                }">
+                  ${getCategorySvg(t.category)}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${t.title}</div>
+                  <div class="text-[10px] mt-0.5 truncate" style="color: var(--text-secondary);">
+                    ${t.category} • <span class="font-bold">${walletLabel}</span>${t.time ? ' • ' + t.time : ''}
+                  </div>
                 </div>
               </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="font-mono text-xs font-extrabold mr-1" style="color: ${isIncome || isSaving ? 'var(--gold-solid)' : 'var(--text-primary)'};">
+                  ${sign}${formatRp(t.amount)}
+                </span>
+                <button type="button" data-edit-id="${t.id}" class="edit-tx-btn tap-spring h-7 w-7 rounded-lg bg-white flex items-center justify-center" style="color: var(--text-secondary);" title="Edit Catatan" aria-label="Edit Catatan">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                </button>
+                <button type="button" data-del-id="${t.id}" class="del-tx-btn tap-spring h-7 w-7 rounded-lg flex items-center justify-center text-xs font-bold" style="color: var(--text-muted);" title="Hapus" aria-label="Hapus">
+                  ✕
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="font-mono text-xs font-extrabold" style="color: ${isIncome || isSaving ? 'var(--gold-solid)' : 'var(--text-primary)'};">
-                ${sign}${formatRp(t.amount)}
-              </span>
-              <button type="button" data-del-id="${t.id}" class="del-tx-btn tap-spring text-xs font-bold px-1.5 py-1" style="color: var(--text-muted);" title="Hapus">
-                ✕
-              </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1 pt-0.5">
+              <span class="text-[11px] font-extrabold" style="color: var(--text-primary);">${formatDayDateIndo(g.date)}</span>
+              <span class="text-[10px] font-mono font-bold">${dailySummaryHtml}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${rowsHtml}
             </div>
           </div>
         `;
       }).join('');
+
+      list.querySelectorAll('.edit-tx-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openEditTxModal(btn.getAttribute('data-edit-id'));
+        });
+      });
 
       list.querySelectorAll('.del-tx-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1033,22 +1279,47 @@
       }
     }
 
-    function openTxModal(type) {
-      setFabOpen(false);
-      state.modalType = type;
-      state.selectedCategory = type === 'expense' ? 'Makan' : 'Uang Magang';
-      state.selectedWallet = type === 'expense' ? 'Cash' : 'Saldo';
-
-      document.getElementById('modalTypeTag').textContent = type === 'expense' ? 'Pengeluaran Baru' : 'Pemasukan Baru';
-      document.getElementById('modalTitleHeading').textContent = type === 'expense' ? 'Catat Pengeluaran' : 'Catat Pemasukan';
+    function updateModalLabelsForType(type, isEdit) {
+      document.getElementById('modalTypeTag').textContent = isEdit
+        ? (type === 'expense' ? 'Edit Pengeluaran' : 'Edit Pemasukan')
+        : (type === 'expense' ? 'Pengeluaran Baru' : 'Pemasukan Baru');
+      document.getElementById('modalTitleHeading').textContent = isEdit
+        ? (type === 'expense' ? 'Ubah Pengeluaran' : 'Ubah Pemasukan')
+        : (type === 'expense' ? 'Catat Pengeluaran' : 'Catat Pemasukan');
       document.getElementById('txNameLabel').textContent = type === 'expense' ? 'Nama Pengeluaran' : 'Sumber Pemasukan';
       document.getElementById('txCategoryLabel').textContent = type === 'expense' ? 'Jenis Pengeluaran' : 'Jenis Pemasukan';
       document.getElementById('txNameInput').placeholder = type === 'expense'
         ? 'Contoh: Parkir / Ayam Geprek / Bensin'
         : 'Contoh: Uang Magang PT Lisa / Servis Laptop';
+      document.getElementById('saveTxBtn').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Catatan';
+    }
+
+    function renderTxTypeButtons() {
+      document.querySelectorAll('.txtype-opt-btn').forEach(btn => {
+        const t = btn.getAttribute('data-txtype');
+        if (t === state.modalType) {
+          btn.className = 'txtype-opt-btn tap-spring rounded-xl py-2 text-xs active-gold';
+          btn.style.color = '#0D0E12';
+        } else {
+          btn.className = 'txtype-opt-btn tap-spring rounded-xl py-2 text-xs font-bold';
+          btn.style.color = 'var(--text-secondary)';
+        }
+      });
+    }
+
+    function openTxModal(type) {
+      setFabOpen(false);
+      state.editingTxId = null;
+      state.modalType = type;
+      state.selectedCategory = type === 'expense' ? 'Makan' : 'Uang Magang';
+      state.selectedWallet = type === 'expense' ? 'Cash' : 'Saldo';
+
+      document.getElementById('editTypeRow').classList.add('hidden');
+      updateModalLabelsForType(type, false);
 
       document.getElementById('txAmountInput').value = '';
       document.getElementById('txNameInput').value = '';
+      document.getElementById('txDateInput').value = getTodayISO();
 
       renderHistoryNominalShortcuts();
       renderWalletButtons();
@@ -1060,7 +1331,34 @@
       setTimeout(() => document.getElementById('txAmountInput').focus(), 80);
     }
 
+    function openEditTxModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      setFabOpen(false);
+      state.editingTxId = tx.id;
+      state.modalType = tx.type;
+      state.selectedCategory = tx.category;
+      state.selectedWallet = tx.wallet || 'Saldo';
+
+      document.getElementById('editTypeRow').classList.remove('hidden');
+      updateModalLabelsForType(tx.type, true);
+      renderTxTypeButtons();
+
+      document.getElementById('txAmountInput').value = formatComma(tx.amount);
+      document.getElementById('txNameInput').value = tx.title;
+      document.getElementById('txDateInput').value = tx.date || getTodayISO();
+
+      renderHistoryNominalShortcuts();
+      renderWalletButtons();
+      renderModalCategories();
+
+      const overlay = document.getElementById('txModalOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
     function closeTxModal() {
+      state.editingTxId = null;
       const overlay = document.getElementById('txModalOverlay');
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
@@ -1116,6 +1414,54 @@
         });
       });
 
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.periodMode = btn.getAttribute('data-period');
+          renderTransactions();
+        });
+      });
+
+      document.getElementById('singleDateInput').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.singleDate = e.target.value;
+          renderTransactions();
+        }
+      });
+
+      document.getElementById('prevDayBtn').addEventListener('click', () => {
+        state.singleDate = shiftISO(state.singleDate || getTodayISO(), -1);
+        renderTransactions();
+      });
+
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        state.singleDate = shiftISO(state.singleDate || getTodayISO(), 1);
+        renderTransactions();
+      });
+
+      document.getElementById('prevWeekBtn').addEventListener('click', () => {
+        state.weekOffset = (state.weekOffset || 0) - 1;
+        renderTransactions();
+      });
+
+      document.getElementById('nextWeekBtn').addEventListener('click', () => {
+        state.weekOffset = (state.weekOffset || 0) + 1;
+        renderTransactions();
+      });
+
+      document.getElementById('rangeStartInput').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.rangeStart = e.target.value;
+          renderTransactions();
+        }
+      });
+
+      document.getElementById('rangeEndInput').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.rangeEnd = e.target.value;
+          renderTransactions();
+        }
+      });
+
       document.querySelectorAll('.wallet-opt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedWallet = btn.getAttribute('data-wallet');
@@ -1137,6 +1483,22 @@
       });
       document.getElementById('closeTxModalBtn').addEventListener('click', closeTxModal);
 
+      document.querySelectorAll('.txtype-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newType = btn.getAttribute('data-txtype');
+          if (newType === state.modalType) return;
+          state.modalType = newType;
+          const validCats = (newType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES).map(c => c.id);
+          if (!validCats.includes(state.selectedCategory)) {
+            state.selectedCategory = validCats[0];
+          }
+          updateModalLabelsForType(newType, Boolean(state.editingTxId));
+          renderTxTypeButtons();
+          renderHistoryNominalShortcuts();
+          renderModalCategories();
+        });
+      });
+
       document.getElementById('saveTxBtn').addEventListener('click', () => {
         const amount = parseFormattedNumber(amountInput.value);
         if (!amount || amount <= 0) {
@@ -1144,25 +1506,53 @@
           return;
         }
         const title = document.getElementById('txNameInput').value.trim() || state.selectedCategory;
+        const dateVal = document.getElementById('txDateInput').value || getTodayISO();
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
 
-        state.transactions.unshift({
-          id: 'tx-' + Date.now(),
-          type: state.modalType,
-          title: title,
-          amount: amount,
-          category: state.selectedCategory,
-          wallet: state.selectedWallet,
-          time: `Hari ini ${hh}:${mm}`
-        });
-
-        saveState();
-        closeTxModal();
-        renderAll();
-        if (state.activeTab === 'analytics') renderAllCharts();
-        showToast(`${title} (${formatRp(amount)} • ${state.selectedWallet}) dicatat`);
+        if (state.editingTxId) {
+          const prev = state.transactions.map(t => Object.assign({}, t));
+          const idx = state.transactions.findIndex(t => t.id === state.editingTxId);
+          if (idx !== -1) {
+            state.transactions[idx] = Object.assign({}, state.transactions[idx], {
+              type: state.modalType,
+              title: title,
+              amount: amount,
+              category: state.selectedCategory,
+              wallet: state.selectedWallet,
+              date: dateVal
+            });
+          }
+          sortTransactionsByDate();
+          saveState();
+          closeTxModal();
+          renderAll();
+          if (state.activeTab === 'analytics') renderAllCharts();
+          showToast(`Perubahan "${title}" disimpan`, () => {
+            state.transactions = prev;
+            saveState();
+            renderAll();
+            if (state.activeTab === 'analytics') renderAllCharts();
+          });
+        } else {
+          state.transactions.unshift({
+            id: 'tx-' + Date.now(),
+            type: state.modalType,
+            title: title,
+            amount: amount,
+            category: state.selectedCategory,
+            wallet: state.selectedWallet,
+            date: dateVal,
+            time: `${hh}:${mm}`
+          });
+          sortTransactionsByDate();
+          saveState();
+          closeTxModal();
+          renderAll();
+          if (state.activeTab === 'analytics') renderAllCharts();
+          showToast(`${title} (${formatRp(amount)} • ${state.selectedWallet}) dicatat`);
+        }
       });
 
       document.getElementById('simSlider').addEventListener('input', (e) => {
@@ -1178,9 +1568,9 @@
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
-        const rows = [['Tipe', 'Nama', 'Kategori', 'Jenis Uang', 'Nominal', 'Waktu']];
+        const rows = [['Tipe', 'Tanggal', 'Waktu', 'Nama', 'Kategori', 'Jenis Uang', 'Nominal']];
         state.transactions.forEach(t => {
-          rows.push([t.type, `"${t.title}"`, `"${t.category}"`, `"${t.wallet || 'Saldo'}"`, t.amount, `"${t.time}"`]);
+          rows.push([t.type, `"${t.date || ''}"`, `"${t.time || ''}"`, `"${t.title}"`, `"${t.category}"`, `"${t.wallet || 'Saldo'}"`, t.amount]);
         });
         const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
         const link = document.createElement('a');
