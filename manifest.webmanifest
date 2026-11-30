@@ -1,0 +1,25 @@
+{
+  "name": "SakuDana — Catatan Keuangan",
+  "short_name": "SakuDana",
+  "description": "Catatan keuangan fleksibel mobile-first dengan analitik pengeluaran.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F5F8",
+  "theme_color": "#F4F5F8",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
